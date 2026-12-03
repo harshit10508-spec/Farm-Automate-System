@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: smartfarm-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTO_MIGRATE
+        value: "true"
+      - key: DEMO_SIMULATOR_ENABLED
+        value: "true"
+      - key: DEMO_SIMULATOR_INTERVAL_MS
+        value: "15000"
+      - key: CLIENT_URL
+        sync: false
+      - key: MYSQL_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OPENWEATHER_API_KEY
+        sync: false
+
+  - type: web
+    name: smartfarm-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
